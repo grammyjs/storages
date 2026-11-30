@@ -55,4 +55,4 @@ const storage = new RedisAdapter({ instance })
 bot.use(session({ storage }))
 ```
 
-Leave `ttl` unset with this client: the adapter writes it with the ioredis call `set(key, value, 'EX', ttl)`, which `@upstash/redis` does not accept. Use grammY's `enhanceStorage({ storage, millisecondsToLive })` for expiry instead.
+Leave `ttl` unset with this client: the adapter writes it with the ioredis call `set(key, value, 'EX', ttl)`, which `@upstash/redis` does not accept. Use grammY's `enhanceStorage({ storage, millisecondsToLive })` for expiry instead. It stores the expiry inside the value, so Redis does not delete the keys; set an eviction policy on the database or expire the keys yourself.
