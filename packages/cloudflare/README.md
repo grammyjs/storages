@@ -30,21 +30,20 @@ CREATE TABLE IF NOT EXISTS "GrammySessions" (
 );
 ```
 
-Bind the database to your Worker as `DB`. In the Worker's `fetch` handler, call
-`installSessions(bot, env)` before registering handlers that use `ctx.session`.
+Bind the database to your Worker as `DB`. Register the session middleware
+before any handlers that use `ctx.session`.
 
 ```js
 import { D1Adapter } from '@grammyjs/storage-cloudflare'
 import { session } from 'grammy/web'
 
-function installSessions(bot, env) {
-	bot.use(
-		session({
-			initial: () => ({ visits: 0 }),
-			storage: new D1Adapter(env.DB),
-		})
-	)
-}
+// Inside the Worker's fetch handler, after creating the bot.
+bot.use(
+	session({
+		initial: () => ({ visits: 0 }),
+		storage: new D1Adapter(env.DB),
+	})
+)
 ```
 
 To use a custom table, replace `GrammySessions` in the SQL and pass the same name
