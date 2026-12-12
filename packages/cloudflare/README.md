@@ -20,11 +20,14 @@ npm install @grammyjs/storage-cloudflare --save
 
 ### D1
 
-Create the session table in your D1 database before starting the bot.
-`D1Adapter` uses `GrammySessions` by default. The primary key indexes the session key.
+Choose a table name and replace `BotSessions` in both snippets below.
+Pass the same name as the second argument to `D1Adapter`.
+If you prefer the default, name the table `GrammySessions` and use `new D1Adapter(env.DB)`.
+
+Create the table in your D1 database before starting the bot.
 
 ```sql
-CREATE TABLE IF NOT EXISTS "GrammySessions" (
+CREATE TABLE IF NOT EXISTS "BotSessions" (
   key TEXT PRIMARY KEY,
   value TEXT
 );
@@ -41,13 +44,10 @@ import { session } from 'grammy/web'
 bot.use(
 	session({
 		initial: () => ({ visits: 0 }),
-		storage: new D1Adapter(env.DB),
+		storage: new D1Adapter(env.DB, 'BotSessions'),
 	})
 )
 ```
-
-To use a custom table, replace `GrammySessions` in the SQL and pass the same name
-as the second argument, for example `new D1Adapter(env.DB, 'BotSessions')`.
 
 See the [D1 Worker example](https://github.com/grammyjs/storages/tree/main/packages/cloudflare/examples/d1)
 for the binding configuration and a complete bot. The [examples folder](https://github.com/grammyjs/storages/tree/main/packages/cloudflare/examples) also includes a KV example.
