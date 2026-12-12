@@ -39,7 +39,7 @@
 	"scripts": {
 		"typecheck": "tsc",
 		"prebuild": "pnpm typecheck",
-		"test": "echo \"No tests found\"",
+		"test": "node __tests__/node.ts",
 		"build": "tsdown"
 	},
 	"dependencies": {
