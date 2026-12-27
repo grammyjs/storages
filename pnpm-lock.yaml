@@ -227,6 +227,10 @@ importers:
       grammy:
         specifier: '1'
         version: 1.44.0(encoding@0.1.13)
+    devDependencies:
+      '@grammyjs/storage-utils':
+        specifier: workspace:*
+        version: link:../../libs/utils
 
   packages/typeorm:
     dependencies:

@@ -46,14 +46,16 @@
 	"scripts": {
 		"typecheck": "tsc",
 		"prebuild": "pnpm typecheck",
-		"test": "echo \"Error: no tests found\"",
+		"test": "node __tests__/node.ts",
 		"build": "tsdown"
 	},
 	"dependencies": {
 		"@supabase/supabase-js": "2",
 		"grammy": "1"
 	},
-	"devDependencies": {},
+	"devDependencies": {
+		"@grammyjs/storage-utils": "workspace:*"
+	},
 	"peerDependencies": {
 		"@supabase/supabase-js": "2.0.0"
 	},
