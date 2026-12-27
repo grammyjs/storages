@@ -1,10 +1,17 @@
-import { SupabaseClient } from '@supabase/supabase-js'
+import { type PostgrestError, SupabaseClient } from '@supabase/supabase-js'
 
 import type { StorageAdapter } from 'grammy'
 
 interface Session {
 	id: string
 	session: string
+}
+
+// Supabase returns errors instead of throwing them
+function throwIfFailed(error: PostgrestError | null): void {
+	if (error) {
+		throw new Error(`Supabase request failed: ${error.message}`, { cause: error })
+	}
 }
 
 export function supabaseAdapter<T>({
@@ -24,9 +31,14 @@ export function supabaseAdapter<T>({
 
 	return {
 		read: async (id: string): Promise<T | undefined> => {
-			const { data, error } = await supabase.from(table).select('session').eq('id', id).single()
+			const { data, error } = await supabase
+				.from(table)
+				.select('session')
+				.eq('id', id)
+				.maybeSingle()
+			throwIfFailed(error)
 
-			if (error || !data) {
+			if (!data) {
 				return undefined
 			}
 
@@ -35,10 +47,12 @@ export function supabaseAdapter<T>({
 		write: async (id: string, value: T): Promise<void> => {
 			const input = { id, session: JSON.stringify(value) }
 
-			await supabase.from(table).upsert(input)
+			const { error } = await supabase.from(table).upsert(input)
+			throwIfFailed(error)
 		},
 		delete: async (id: string): Promise<void> => {
-			await supabase.from(table).delete().match({ id })
+			const { error } = await supabase.from(table).delete().match({ id })
+			throwIfFailed(error)
 		},
 	}
 }
