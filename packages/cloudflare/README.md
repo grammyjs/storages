@@ -20,13 +20,34 @@ npm install @grammyjs/storage-cloudflare --save
 
 ### D1
 
-You should create table for sessions in your D1 database. You can use the following SQL query and replace `sessions` with your desired table name:
+Choose a table name and replace `BotSessions` in both snippets below.
+Pass the same name as the second argument to `D1Adapter`.
+If you prefer the default, name the table `GrammySessions` and use `new D1Adapter(env.DB)`.
+
+Create the table in your D1 database before starting the bot.
 
 ```sql
-CREATE TABLE IF NOT EXISTS "GrammySessions" (key TEXT PRIMARY KEY, value TEXT)
-CREATE INDEX IF NOT EXISTS "IDX_sessions" ON "GrammySessions" (key)
+CREATE TABLE IF NOT EXISTS "BotSessions" (
+  key TEXT PRIMARY KEY,
+  value TEXT
+);
 ```
 
-You can check
-[examples](https://github.com/grammyjs/storages/tree/main/packages/cloudflare/examples)
-folder
+Bind the database to your Worker as `DB`. Register the session middleware
+before any handlers that use `ctx.session`.
+
+```js
+import { D1Adapter } from '@grammyjs/storage-cloudflare'
+import { session } from 'grammy/web'
+
+// Inside the Worker's fetch handler, after creating the bot.
+bot.use(
+	session({
+		initial: () => ({ visits: 0 }),
+		storage: new D1Adapter(env.DB, 'BotSessions'),
+	})
+)
+```
+
+See the [D1 Worker example](https://github.com/grammyjs/storages/tree/main/packages/cloudflare/examples/d1)
+for the binding configuration and a complete bot. The [examples folder](https://github.com/grammyjs/storages/tree/main/packages/cloudflare/examples) also includes a KV example.
